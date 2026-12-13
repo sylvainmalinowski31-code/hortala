@@ -111,6 +111,11 @@
     return String(t).indexOf('diam') > -1 ? t + ' cm' : String(t).replace(/\*/g, ' × ') + ' cm';
   }
 
+  /* Si le fichier photo n'existe pas encore dans photos/ → message à la place */
+  function photoManquante(img){
+    img.parentElement.innerHTML = '<span class="photo-vide">photo à venir</span>';
+  }
+
   function filtrer(champ, valeur){
     if (champ === 'serie') filtreSerie = valeur;
     if (champ === 'format') filtreFormat = valeur;
@@ -158,7 +163,7 @@
       const vendue = norm(o.info).includes('vendu');
       return '<div class="carte" data-i="' + i + '">' +
         '<div class="photo">' + (o.photo
-          ? '<img loading="lazy" src="' + o.photo + '" alt="' + o.oeuvre + '">'
+          ? '<img loading="lazy" src="' + o.photo + '" alt="' + o.oeuvre + '" onerror="photoManquante(this)">'
           : '<span class="photo-vide">photo à venir</span>') + '</div>' +
         '<div class="infos"><div class="titre">' + o.oeuvre + '</div>' +
         '<div class="meta">' + [o.serie, o.format, o.annee].filter(Boolean).join(' — ') + '</div>' +
@@ -178,7 +183,7 @@
     const vendue = norm(o.info).includes('vendu');
     document.getElementById('fiche-contenu').innerHTML =
       '<div class="fiche-img">' + (o.photo
-        ? '<img src="' + o.photo + '" alt="' + o.oeuvre + '">'
+        ? '<img src="' + o.photo + '" alt="' + o.oeuvre + '" onerror="photoManquante(this)">'
         : '<span class="photo-vide">photo à venir</span>') + '</div>' +
       '<div class="fiche-txt"><h2>' + o.oeuvre + '</h2>' +
       ligne('Série', o.serie) +
