@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0d1117">
+<meta name="description" content="HORTALA — Peintures à l'huile sur toile, Toulouse">
+<title>HORTALA — Peintures</title>
+<style>
+  :root{
+    --fond:#0d1117;--fond-carte:#161b22;--fond-carte-survol:#1f2630;--bord:#30363d;
+    --texte:#e6edf3;--texte-secondaire:#8b949e;--accent:#d4a24e;--accent-2:#f5c518;--rouge:#e07a7a
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at top,rgba(212,162,78,.07),transparent 60%),var(--fond);color:var(--texte);min-height:100vh}
+  .app{max-width:1400px;margin:0 auto;padding:0 16px 40px}
+  .entete{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--bord);position:sticky;top:0;background:#0d1117eb;backdrop-filter:blur(8px);z-index:10}
+  .logo{margin:0;font-size:1.6rem;letter-spacing:6px;color:var(--accent);cursor:pointer;text-transform:uppercase;font-weight:700}
+  .champ-recherche{flex:1;min-width:220px;background:var(--fond-carte);border:1px solid var(--bord);color:var(--texte);padding:9px 14px;border-radius:8px;font-size:.95rem;outline:none}
+  .champ-recherche:focus{border-color:var(--accent)}
+  .compte{color:var(--texte-secondaire);font-size:.85rem;white-space:nowrap}
+  .filtres{display:flex;flex-direction:column;gap:10px;padding:16px 0 4px}
+  .groupe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+  .etq{color:var(--texte-secondaire);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;min-width:70px}
+  .chip{background:var(--fond-carte);border:1px solid var(--bord);color:var(--texte-secondaire);padding:6px 13px;border-radius:999px;font-size:.83rem;cursor:pointer;transition:border-color .15s,color .15s}
+  .chip:hover{color:var(--texte);border-color:var(--accent)}
+  .chip.actif{color:#0d1117;background:var(--accent);border-color:var(--accent);font-weight:600}
+  .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:22px 0 40px}
+  .carte{background:var(--fond-carte);border:1px solid var(--bord);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+  .carte:hover{transform:translateY(-4px);border-color:var(--accent);background:var(--fond-carte-survol)}
+  .photo{width:100%;aspect-ratio:4/3;background:#000;display:flex;align-items:center;justify-content:center}
+  .photo img{max-width:100%;max-height:100%;object-fit:contain}
+  .photo-vide{color:var(--texte-secondaire);font-size:.8rem;letter-spacing:.1em}
+  .infos{padding:13px 15px}
+  .titre{font-size:1rem;font-weight:600}
+  .meta{color:var(--texte-secondaire);font-size:.8rem;margin-top:4px}
+  .prix{color:var(--accent);font-size:.9rem;font-weight:600;margin-top:6px}
+  .vendu{display:inline-block;margin-top:8px;font-size:.68rem;color:var(--rouge);border:1px solid var(--rouge);border-radius:999px;padding:2px 10px;letter-spacing:.06em}
+  .aucune{color:var(--texte-secondaire);padding:40px 0;text-align:center;grid-column:1/-1}
+  .voile{position:fixed;inset:0;background:rgba(0,0,0,.82);display:none;align-items:center;justify-content:center;padding:4vh 4vw;z-index:20}
+  .voile.ouverte{display:flex}
+  .fiche{position:relative;background:var(--fond-carte);border:1px solid var(--bord);border-radius:14px;max-width:1050px;width:100%;max-height:92vh;overflow:auto;display:flex;gap:28px;padding:28px}
+  .fiche-img{flex:1.2;min-width:280px;display:flex;align-items:center;justify-content:center;background:#000;border-radius:8px;overflow:hidden}
+  .fiche-img img{max-width:100%;max-height:82vh;object-fit:contain}
+  .fiche-txt{flex:1}
+  .fiche-txt h2{font-size:1.5rem;margin:0 0 18px}
+  .ligne{margin-bottom:13px}
+  .lab{color:var(--accent);font-size:.66rem;letter-spacing:.16em;text-transform:uppercase}
+  .val{font-size:.95rem;margin-top:2px}
+  .fermer{position:absolute;top:10px;right:14px;background:none;border:none;color:var(--texte-secondaire);font-size:1.6rem;cursor:pointer;z-index:2}
+  .fermer:hover{color:var(--texte)}
+  .pied{border-top:1px solid var(--bord);padding:22px 0;color:var(--texte-secondaire);font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  @media(max-width:720px){.fiche{flex-direction:column}.fiche-img{min-width:0}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="entete">
+    <h1 class="logo" onclick="reinitialiser()">HORTALA</h1>
+    <input id="recherche" class="champ-recherche" type="search" placeholder="Rechercher une œuvre, une série, un cadre…" autocomplete="off">
+    <span id="compte" class="compte"></span>
+  </header>
+  <div class="filtres" id="filtres"></div>
+  <main class="grille" id="grille"></main>
+  <footer class="pied">
+    <span>© HORTALA — artiste peintre à Toulouse</span>
+    <span>hortala.com — contact@hortala.com</span>
+  </footer>
+</div>
+<div class="voile" id="voile">
+  <div class="fiche" id="fiche" onclick="event.stopPropagation()">
+    <button class="fermer" onclick="fermer()" aria-label="Fermer">✕</button>
+    <div id="fiche-contenu" style="display:flex;gap:28px;flex-wrap:wrap;width:100%"></div>
+  </div>
+</div>
+
+<script>
+  const SHEET_ID = '1wKH1Kp-YLMcnnX407OBe5LnGN06hDzzJ-t6ODRJQkLo';
+  const urlGviz = f => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(f);
+
+  async function lireFeuille(nom){
+    const reponse = await fetch(urlGviz(nom));
+    const texte = await reponse.text();
+    const json = JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1));
+    return json.table.rows.map(l => (l.c || []).map(c => c ? c.v : null));
+  }
+
+  const norm = s => String(s || '').toLowerCase().trim();
+  const euro = n => n == null || isNaN(Number(n)) ? '' : Number(n).toLocaleString('fr-FR') + ' €';
+
+  const TRANCHES = [
+    { label: '≤ 500 €',      f: p => p != null && p <= 500 },
+    { label: '500 – 1 000 €', f: p => p != null && p > 500 && p <= 1000 },
+    { label: '1 000 – 2 000 €', f: p => p != null && p > 1000 && p <= 2000 },
+    { label: '> 2 000 €',    f: p => p != null && p > 2000 }
+  ];
+
+  let OEUVRES = [];
+  let filtreSerie = '', filtreFormat = '', filtrePrix = null, recherche = '';
+  const affichees = [];
+
+  function tailleTxt(t){
+    if (!t) return '';
+    return String(t).indexOf('diam') > -1 ? t + ' cm' : String(t).replace(/\*/g, ' × ') + ' cm';
+  }
+
+  function filtrer(champ, valeur){
+    if (champ === 'serie') filtreSerie = valeur;
+    if (champ === 'format') filtreFormat = valeur;
+    if (champ === 'prix') filtrePrix = valeur;
+    dessinerFiltres();
+    dessinerGrille();
+  }
+
+  function dessinerFiltres(){
+    const series = [...new Set(OEUVRES.map(o => o.serie).filter(Boolean))];
+    const formats = [...new Set(OEUVRES.map(o => o.format).filter(Boolean))];
+    const group = (etq, champ, valeurs, actif) =>
+      '<div class="groupe"><span class="etq">' + etq + '</span>' +
+      '<span class="chip' + (actif === '' || actif === null ? ' actif' : '') + '" onclick="filtrer(\'' + champ + '\', \'\')">Tous</span>' +
+      valeurs.map(v =>
+        '<span class="chip' + (actif === v ? ' actif' : '') + '" onclick="filtrer(\'' + champ + '\', \'' + String(v).replace(/'/g, "\\'") + '\')">' + v + '</span>'
+      ).join('') + '</div>';
+
+    document.getElementById('filtres').innerHTML =
+      group('Série', 'serie', series, filtreSerie) +
+      group('Format', 'format', formats.sort(), filtreFormat) +
+      group('Prix', 'prix', TRANCHES.map(t => t.label), filtrePrix);
+  }
+
+  function oeuvresFiltrees(){
+    const q = norm(recherche);
+    const tranche = TRANCHES.find(t => t.label === filtrePrix);
+    return OEUVRES.filter(o =>
+      (!filtreSerie || o.serie === filtreSerie) &&
+      (!filtreFormat || o.format === filtreFormat) &&
+      (!tranche || tranche.f(o.prixNum)) &&
+      (!q || norm(o.oeuvre + ' ' + o.serie + ' ' + o.ref + ' ' + o.cadre + ' ' + o.format + ' ' + (o.annee || '')).includes(q))
+    );
+  }
+
+  function dessinerGrille(){
+    const liste = oeuvresFiltrees();
+    affichees.length = 0;
+    liste.forEach(o => affichees.push(o));
+    document.getElementById('compte').textContent = liste.length + (liste.length > 1 ? ' œuvres' : ' œuvre');
+    const html = liste.map((o, i) => {
+      const vendue = norm(o.info).includes('vendu');
+      return '<div class="carte" data-i="' + i + '">' +
+        '<div class="photo">' + (o.photo
+          ? '<img loading="lazy" src="https://drive.google.com/thumbnail?id=' + o.photo + '&sz=w700" alt="' + o.oeuvre + '">'
+          : '<span class="photo-vide">photo à venir</span>') + '</div>' +
+        '<div class="infos"><div class="titre">' + o.oeuvre + '</div>' +
+        '<div class="meta">' + [o.serie, o.format, o.annee].filter(Boolean).join(' — ') + '</div>' +
+        (o.prixNum != null ? '<div class="prix">' + euro(o.prixNum) + '</div>' : '') +
+        (vendue ? '<span class="vendu">Vendue</span>' : '') +
+        '</div></div>';
+    }).join('');
+    document.getElementById('grille').innerHTML = html || '<div class="aucune">Aucune œuvre ne correspond à la recherche.</div>';
+  }
+
+  function ligne(lab, val){
+    return val ? '<div class="ligne"><div class="lab">' + lab + '</div><div class="val">' + val + '</div></div>' : '';
+  }
+
+  function ouvrir(i){
+    const o = affichees[i];
+    const vendue = norm(o.info).includes('vendu');
+    document.getElementById('fiche-contenu').innerHTML =
+      '<div class="fiche-img">' + (o.photo
+        ? '<img src="https://drive.google.com/thumbnail?id=' + o.photo + '&sz=w1400" alt="' + o.oeuvre + '">'
+        : '<span class="photo-vide">photo à venir</span>') + '</div>' +
+      '<div class="fiche-txt"><h2>' + o.oeuvre + '</h2>' +
+      ligne('Série', o.serie) +
+      ligne('Format', o.format) +
+      ligne('Taille', tailleTxt(o.taille)) +
+      ligne('Année', o.annee) +
+      ligne('Cadre', o.cadre) +
+      ligne('Prix', o.prixNum != null ? euro(o.prixNum) : (o.prix || '')) +
+      ligne('Signature', o.signature) +
+      ligne('Référence', o.ref) +
+      ligne('Information', o.info) +
+      (vendue ? '<span class="vendu">Vendue</span>' : '') +
+      '</div>';
+    document.getElementById('voile').classList.add('ouverte');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function fermer(){
+    document.getElementById('voile').classList.remove('ouverte');
+    document.body.style.overflow = '';
+  }
+
+  function reinitialiser(){
+    filtreSerie = ''; filtreFormat = ''; filtrePrix = null; recherche = '';
+    document.getElementById('recherche').value = '';
+    dessinerFiltres(); dessinerGrille();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.getElementById('voile').addEventListener('click', fermer);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') fermer(); });
+  document.getElementById('recherche').addEventListener('input', e => { recherche = e.target.value; dessinerGrille(); });
+  document.getElementById('grille').addEventListener('click', e => {
+    const carte = e.target.closest('.carte');
+    if (carte) ouvrir(Number(carte.dataset.i));
+  });
+
+  (async function init(){
+    try {
+      const [brutes, refsBrutes] = await Promise.all([lireFeuille('Peintures'), lireFeuille('Refs')]);
+      const refs = {};
+      refsBrutes.forEach(l => {
+        if (l[0] && l[1] && norm(l[0]) !== 'ref') refs[norm(l[0])] = String(l[1]);
+      });
+      OEUVRES = brutes
+        .map(l => ({
+          ref: String(l[0] || '').trim(),
+          serie: String(l[1] || '').trim(),
+          oeuvre: String(l[3] || '').trim(),
+          taille: String(l[4] || '').trim(),
+          format: String(l[5] || '').trim(),
+          prix: l[6],
+          prixNum: l[6] == null || isNaN(Number(l[6])) ? null : Number(l[6]),
+          signature: String(l[7] || '').trim(),
+          annee: l[8] == null ? '' : String(Math.round(Number(l[8]))),
+          cadre: String(l[9] || '').trim(),
+          info: String(l[10] || '').trim(),
+          photo: refs[norm(l[0])] || ''
+        }))
+        .filter(o => o.oeuvre);
+      dessinerFiltres();
+      dessinerGrille();
+    } catch (e) {
+      document.getElementById('grille').innerHTML =
+        '<div class="aucune">Impossible de charger le catalogue.<br>Vérifiez que le Google Sheet est partagé « tout le monde avec le lien ».</div>';
+    }
+  })();
+</script>
+</body>
+</html>
