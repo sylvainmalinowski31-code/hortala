@@ -1,9 +1,9 @@
 [
  {
-  "ref": "Brutaliste130*160",
+  "ref": "Brutaliste130x160",
   "serie": "Brutaliste",
   "oeuvre": "Grand rectangle blanc",
-  "taille": "130*160",
+  "taille": "130x160",
   "format": "Grand",
   "prix": 2000,
   "prixNum": 2000,
@@ -14,10 +14,10 @@
   "photo": "photos/Brutaliste130x160.jpg"
  },
  {
-  "ref": "Le Bouquet150*100",
+  "ref": "Le Bouquet150x100",
   "serie": "Le Bouquet",
   "oeuvre": "Grand bleu",
-  "taille": "150*100",
+  "taille": "150x100",
   "format": "Grand",
   "prix": 2000,
   "prixNum": 2000,
@@ -28,10 +28,10 @@
   "photo": "photos/Le Bouquet150x100.jpg"
  },
  {
-  "ref": "Le Bouquet100*100",
+  "ref": "Le Bouquet100x100",
   "serie": "Le Bouquet",
   "oeuvre": "Grand carré rose",
-  "taille": "100*100",
+  "taille": "100x100",
   "format": "Grand",
   "prix": 1000,
   "prixNum": 1000,
@@ -42,10 +42,10 @@
   "photo": "photos/Le Bouquet100x100.jpg"
  },
  {
-  "ref": "Le Bouquet92*73",
+  "ref": "Le Bouquet92x73",
   "serie": "Le Bouquet",
   "oeuvre": "Grand rose",
-  "taille": "92*73",
+  "taille": "92x73",
   "format": "Grand",
   "prix": 800,
   "prixNum": 800,
@@ -70,10 +70,10 @@
   "photo": "photos/Le Bouquet40 diamètre.jpg"
  },
  {
-  "ref": "Le Bouquet55*46",
+  "ref": "Le Bouquet55x46",
   "serie": "Le Bouquet",
   "oeuvre": "Carré moyen rose",
-  "taille": "55*46",
+  "taille": "55x46",
   "format": "Moyen",
   "prix": 400,
   "prixNum": 400,
@@ -81,13 +81,13 @@
   "annee": 2026,
   "cadre": "",
   "info": "Vendu",
-  "photo": ""
+  "photo": "photos/Le Bouquet55x46.jpg"
  },
  {
-  "ref": "Le Bouquet46*38",
+  "ref": "Le Bouquet46x38",
   "serie": "Le Bouquet",
   "oeuvre": "Petit carré rose",
-  "taille": "46*38",
+  "taille": "46x38",
   "format": "Petit",
   "prix": 350,
   "prixNum": 350,
@@ -98,10 +98,10 @@
   "photo": ""
  },
  {
-  "ref": "Le Bouquet41*33",
+  "ref": "Le Bouquet41x33",
   "serie": "Le Bouquet",
   "oeuvre": "Petit rectangle rose",
-  "taille": "41*33",
+  "taille": "41x33",
   "format": "Petit",
   "prix": 250,
   "prixNum": 250,
@@ -109,13 +109,13 @@
   "annee": 2026,
   "cadre": "",
   "info": "Vendu",
-  "photo": ""
+  "photo": "photos/Le Bouquet41x33.jpg"
  },
  {
-  "ref": "La Mire100*120",
+  "ref": "La Mire100x120",
   "serie": "La Mire",
   "oeuvre": "Noir",
-  "taille": "100*120",
+  "taille": "100x120",
   "format": "Grand",
   "prix": 1800,
   "prixNum": 1800,
@@ -126,10 +126,10 @@
   "photo": ""
  },
  {
-  "ref": "La Mire80*80",
+  "ref": "La Mire80x80",
   "serie": "La Mire",
   "oeuvre": "Carré noir",
-  "taille": "80*80",
+  "taille": "80x80",
   "format": "Grand",
   "prix": 800,
   "prixNum": 800,
@@ -140,10 +140,10 @@
   "photo": ""
  },
  {
-  "ref": "Brutaliste53.5*65",
+  "ref": "Brutaliste53.5x65",
   "serie": "Brutaliste",
   "oeuvre": "Tours Triptyque coloré ",
-  "taille": "53.5*65",
+  "taille": "53.5x65",
   "format": "Moyen",
   "prix": 350,
   "prixNum": 350,
@@ -151,6 +151,6 @@
   "annee": null,
   "cadre": "",
   "info": "",
-  "photo": ""
+  "photo": "photos/Brutaliste53.5x65.jpg"
  }
 ]
