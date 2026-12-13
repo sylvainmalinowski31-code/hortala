@@ -14,15 +14,16 @@
   *{box-sizing:border-box}
   body{margin:0;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:radial-gradient(ellipse at top,rgba(212,162,78,.07),transparent 60%),var(--fond);color:var(--texte);min-height:100vh}
   .app{max-width:1400px;margin:0 auto;padding:0 16px 40px}
-  .entete{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:16px 0;border-bottom:1px solid var(--bord);position:sticky;top:0;background:#0d1117eb;backdrop-filter:blur(8px);z-index:10}
-  .logo{margin:0;font-size:1.6rem;letter-spacing:6px;color:var(--accent);cursor:pointer;text-transform:uppercase;font-weight:700}
+  .entete{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--bord);position:sticky;top:0;background:#0d1117eb;backdrop-filter:blur(8px);z-index:10}
+  .logo-img{height:46px;width:auto;cursor:pointer;display:block;filter:invert(1)}
+  .logo-txt{margin:0;font-size:1.6rem;letter-spacing:6px;color:var(--accent);cursor:pointer;text-transform:uppercase;font-weight:700}
   .champ-recherche{flex:1;min-width:220px;background:var(--fond-carte);border:1px solid var(--bord);color:var(--texte);padding:9px 14px;border-radius:8px;font-size:.95rem;outline:none}
   .champ-recherche:focus{border-color:var(--accent)}
   .compte{color:var(--texte-secondaire);font-size:.85rem;white-space:nowrap}
   .filtres{display:flex;flex-direction:column;gap:10px;padding:16px 0 4px}
   .groupe{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
   .etq{color:var(--texte-secondaire);font-size:.68rem;letter-spacing:.14em;text-transform:uppercase;min-width:70px}
-  .chip{background:var(--fond-carte);border:1px solid var(--bord);color:var(--texte-secondaire);padding:6px 13px;border-radius:999px;font-size:.83rem;cursor:pointer;transition:border-color .15s,color .15s}
+  .chip{background:var(--fond-carte);border:1px solid var(--bord);color:var(--texte-secondaire);padding:6px 13px;border-radius:999px;font-size:.83rem;cursor:pointer;transition:border-color .15s,color .15s;user-select:none}
   .chip:hover{color:var(--texte);border-color:var(--accent)}
   .chip.actif{color:#0d1117;background:var(--accent);border-color:var(--accent);font-weight:600}
   .grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px;padding:22px 0 40px}
@@ -49,22 +50,33 @@
   .val{font-size:.95rem;margin-top:2px}
   .fermer{position:absolute;top:10px;right:14px;background:none;border:none;color:var(--texte-secondaire);font-size:1.6rem;cursor:pointer;z-index:2}
   .fermer:hover{color:var(--texte)}
-  .pied{border-top:1px solid var(--bord);padding:22px 0;color:var(--texte-secondaire);font-size:.8rem;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+  .pied{border-top:1px solid var(--bord);padding:18px 0 10px;color:var(--texte-secondaire);font-size:.8rem;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:10px}
+  .pied a{color:var(--accent);text-decoration:none}
+  .pied a:hover{text-decoration:underline}
+  .pied-droite{display:flex;align-items:center;gap:16px}
+  .sig{height:52px;width:auto;filter:invert(1);opacity:.9}
+  .chargement{color:var(--texte-secondaire);padding:40px 0;text-align:center;grid-column:1/-1;letter-spacing:.08em}
   @media(max-width:720px){.fiche{flex-direction:column}.fiche-img{min-width:0}}
 </style>
 </head>
 <body>
 <div class="app">
   <header class="entete">
-    <h1 class="logo" onclick="reinitialiser()">HORTALA</h1>
+    <img class="logo-img" id="logo" src="Monogramme_H.png"
+         alt="HORTALA" title="HORTALA — retour à l'accueil" onclick="reinitialiser()"
+         onerror="this.style.display='none';document.getElementById('logoTxt').style.display='block'">
+    <span class="logo-txt" id="logoTxt" style="display:none" onclick="reinitialiser()">HORTALA</span>
     <input id="recherche" class="champ-recherche" type="search" placeholder="Rechercher une œuvre, une série, un cadre…" autocomplete="off">
     <span id="compte" class="compte"></span>
   </header>
   <div class="filtres" id="filtres"></div>
-  <main class="grille" id="grille"></main>
+  <main class="grille" id="grille"><div class="chargement">Chargement du catalogue…</div></main>
   <footer class="pied">
     <span>© HORTALA — artiste peintre à Toulouse</span>
-    <span>hortala.com — contact@hortala.com</span>
+    <div class="pied-droite">
+      <img class="sig" src="Signature_HORTALA.png" alt="Signature Hortala">
+      <span><a href="https://hortala.com" target="_blank" rel="noopener">hortala.com</a> — <a href="mailto:contact@hortala.com">contact@hortala.com</a></span>
+    </div>
   </footer>
 </div>
 <div class="voile" id="voile">
@@ -78,21 +90,32 @@
   const SHEET_ID = '1wKH1Kp-YLMcnnX407OBe5LnGN06hDzzJ-t6ODRJQkLo';
   const urlGviz = f => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(f);
 
-  async function lireFeuille(nom){
-    const reponse = await fetch(urlGviz(nom));
-    const texte = await reponse.text();
-    const json = JSON.parse(texte.slice(texte.indexOf('{'), texte.lastIndexOf('}') + 1));
-    return json.table.rows.map(l => (l.c || []).map(c => c ? c.v : null));
+  /* Chargement par balise <script> : contourne les blocages CORS de fetch */
+  function lireFeuille(nom){
+    return new Promise((resoudre, rejeter) => {
+      const cb = 'gvizCb' + Math.round(Math.random() * 1e9);
+      const script = document.createElement('script');
+      const nettoyer = () => { delete window[cb]; script.remove(); };
+      window[cb] = json => {
+        nettoyer();
+        if (json && json.status === 'error') rejeter(new Error('acces'));
+        else resoudre(json.table.rows.map(l => (l.c || []).map(c => c ? c.v : null)));
+      };
+      window.google = { visualization: { Query: { setResponse: json => window[cb](json) } } };
+      script.src = urlGviz(nom);
+      script.onerror = () => { nettoyer(); rejeter(new Error('reseau')); };
+      document.head.appendChild(script);
+    });
   }
 
   const norm = s => String(s || '').toLowerCase().trim();
   const euro = n => n == null || isNaN(Number(n)) ? '' : Number(n).toLocaleString('fr-FR') + ' €';
 
   const TRANCHES = [
-    { label: '≤ 500 €',      f: p => p != null && p <= 500 },
-    { label: '500 – 1 000 €', f: p => p != null && p > 500 && p <= 1000 },
+    { label: '≤ 500 €',        f: p => p != null && p <= 500 },
+    { label: '500 – 1 000 €',  f: p => p != null && p > 500 && p <= 1000 },
     { label: '1 000 – 2 000 €', f: p => p != null && p > 1000 && p <= 2000 },
-    { label: '> 2 000 €',    f: p => p != null && p > 2000 }
+    { label: '> 2 000 €',      f: p => p != null && p > 2000 }
   ];
 
   let OEUVRES = [];
@@ -112,20 +135,23 @@
     dessinerGrille();
   }
 
+  function groupe(etq, champ, valeurs, actif){
+    const esc = v => String(v).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+    let html = '<div class="groupe"><span class="etq">' + etq + '</span>';
+    html += '<span class="chip' + (actif === '' || actif === null ? ' actif' : '') + '" onclick="filtrer(\'' + champ + '\', \'\')">Tous</span>';
+    valeurs.forEach(v => {
+      html += '<span class="chip' + (String(actif) === String(v) ? ' actif' : '') + '" onclick="filtrer(\'' + champ + '\', \'' + esc(v) + '\')">' + v + '</span>';
+    });
+    return html + '</div>';
+  }
+
   function dessinerFiltres(){
     const series = [...new Set(OEUVRES.map(o => o.serie).filter(Boolean))];
-    const formats = [...new Set(OEUVRES.map(o => o.format).filter(Boolean))];
-    const group = (etq, champ, valeurs, actif) =>
-      '<div class="groupe"><span class="etq">' + etq + '</span>' +
-      '<span class="chip' + (actif === '' || actif === null ? ' actif' : '') + '" onclick="filtrer(\'' + champ + '\', \'\')">Tous</span>' +
-      valeurs.map(v =>
-        '<span class="chip' + (actif === v ? ' actif' : '') + '" onclick="filtrer(\'' + champ + '\', \'' + String(v).replace(/'/g, "\\'") + '\')">' + v + '</span>'
-      ).join('') + '</div>';
-
+    const formats = [...new Set(OEUVRES.map(o => o.format).filter(Boolean))].sort();
     document.getElementById('filtres').innerHTML =
-      group('Série', 'serie', series, filtreSerie) +
-      group('Format', 'format', formats.sort(), filtreFormat) +
-      group('Prix', 'prix', TRANCHES.map(t => t.label), filtrePrix);
+      groupe('Série', 'serie', series, filtreSerie) +
+      groupe('Format', 'format', formats, filtreFormat) +
+      groupe('Prix', 'prix', TRANCHES.map(t => t.label), filtrePrix);
   }
 
   function oeuvresFiltrees(){
@@ -206,6 +232,9 @@
     if (carte) ouvrir(Number(carte.dataset.i));
   });
 
+  /* Filtres visibles immédiatement (complétés dès que les données arrivent) */
+  dessinerFiltres();
+
   (async function init(){
     try {
       const [brutes, refsBrutes] = await Promise.all([lireFeuille('Peintures'), lireFeuille('Refs')]);
@@ -232,8 +261,11 @@
       dessinerFiltres();
       dessinerGrille();
     } catch (e) {
-      document.getElementById('grille').innerHTML =
-        '<div class="aucune">Impossible de charger le catalogue.<br>Vérifiez que le Google Sheet est partagé « tout le monde avec le lien ».</div>';
+      document.getElementById('grille').innerHTML = '<div class="aucune">' +
+        (e.message === 'acces'
+          ? 'Accès au Google Sheet refusé.<br>Vérifiez le partage « Tous les utilisateurs qui ont le lien — Lecteur ».'
+          : 'Impossible de charger le catalogue.<br>Vérifiez votre connexion internet puis rechargez la page.') +
+        '</div>';
     }
   })();
 </script>
