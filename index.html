@@ -88,9 +88,10 @@
 
 <script>
   const SHEET_ID = '1wKH1Kp-YLMcnnX407OBe5LnGN06hDzzJ-t6ODRJQkLo';
-  const urlGviz = f => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json&sheet=' + encodeURIComponent(f);
+  const urlGviz = (f, cb) => 'https://docs.google.com/spreadsheets/d/' + SHEET_ID + '/gviz/tq?tqx=out:json;responseHandler:' + cb + '&sheet=' + encodeURIComponent(f);
 
-  /* Chargement par balise <script> : contourne les blocages CORS de fetch */
+  /* Chargement par balise <script> : contourne les blocages CORS de fetch.
+     Chaque requête a son propre responseHandler → les chargements parallèles ne se mélangent pas. */
   function lireFeuille(nom){
     return new Promise((resoudre, rejeter) => {
       const cb = 'gvizCb' + Math.round(Math.random() * 1e9);
@@ -101,8 +102,7 @@
         if (json && json.status === 'error') rejeter(new Error('acces'));
         else resoudre(json.table.rows.map(l => (l.c || []).map(c => c ? c.v : null)));
       };
-      window.google = { visualization: { Query: { setResponse: json => window[cb](json) } } };
-      script.src = urlGviz(nom);
+      script.src = urlGviz(nom, cb);
       script.onerror = () => { nettoyer(); rejeter(new Error('reseau')); };
       document.head.appendChild(script);
     });
